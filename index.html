@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CalorieAI — Intelligent Nutrition Tracker</title>
+  <meta name="description" content="AI-powered calorie and nutrition tracking. Analyze food images, calculate macros from ingredients, get personalized diet plans, and chat with your AI nutritionist." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <!-- ── Animated BG ────────────────────────────── -->
+  <div class="bg-orbs" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <!-- ── Header ────────────────────────────────── -->
+  <header class="header">
+    <div class="header-inner">
+      <div class="logo">
+        <span class="logo-icon">🧠</span>
+        <span class="logo-text">Calorie<span class="logo-ai">AI</span></span>
+      </div>
+      <div class="header-right">
+        <span class="api-status" id="apiStatus" title="API connection status">⬤ Checking...</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- ── Navigation ─────────────────────────────── -->
+  <nav class="tab-nav" role="navigation" aria-label="Main navigation">
+    <button class="tab-btn active" id="tab-image" data-tab="image" aria-selected="true">
+      <span class="tab-icon">📸</span>
+      <span class="tab-label">Image Scan</span>
+    </button>
+    <button class="tab-btn" id="tab-ingredients" data-tab="ingredients" aria-selected="false">
+      <span class="tab-icon">🥗</span>
+      <span class="tab-label">Ingredients</span>
+    </button>
+    <button class="tab-btn" id="tab-chatbot" data-tab="chatbot" aria-selected="false">
+      <span class="tab-icon">💬</span>
+      <span class="tab-label">AI Chat</span>
+    </button>
+    <button class="tab-btn" id="tab-planner" data-tab="planner" aria-selected="false">
+      <span class="tab-icon">📋</span>
+      <span class="tab-label">Meal Plan</span>
+    </button>
+    <button class="tab-btn" id="tab-tracker" data-tab="tracker" aria-selected="false">
+      <span class="tab-icon">📊</span>
+      <span class="tab-label">Tracker</span>
+    </button>
+  </nav>
+
+  <!-- ── Main Content ───────────────────────────── -->
+  <main class="main-content">
+
+    <!-- ═══ TAB: IMAGE ANALYSIS ═══════════════════ -->
+    <section class="tab-panel active" id="panel-image" role="tabpanel" aria-labelledby="tab-image">
+      <div class="panel-header">
+        <h1 class="panel-title">📸 Food Image Analyzer</h1>
+        <p class="panel-subtitle">Upload a photo — our AI vision model identifies food items and fetches real nutritional data.</p>
+      </div>
+
+      <div class="upload-zone" id="dropZone">
+        <input type="file" id="imageInput" accept="image/*" style="display:none" aria-label="Upload food image" />
+        <div class="upload-content" id="uploadContent">
+          <div class="upload-icon">🖼️</div>
+          <p class="upload-title">Drop your food image here</p>
+          <p class="upload-sub">or <button class="link-btn" id="browseBtn">browse files</button></p>
+          <p class="upload-formats">Supports JPEG, PNG, WebP — up to 10MB</p>
+        </div>
+        <div class="image-preview-wrap" id="imagePreviewWrap" style="display:none">
+          <img id="imagePreview" alt="Food image preview" class="image-preview" />
+          <button class="change-image-btn" id="changeImageBtn">Change Image</button>
+        </div>
+      </div>
+
+      <div class="action-row">
+        <button class="btn btn-primary btn-lg" id="analyzeImageBtn" disabled>
+          <span class="btn-icon">🔍</span> Analyze with AI
+        </button>
+      </div>
+
+      <!-- Results -->
+      <div class="results-panel" id="imageResults" style="display:none">
+        <div class="results-header">
+          <h2 class="results-title">Analysis Results</h2>
+          <span class="ai-badge">🤖 AI Generated</span>
+        </div>
+        <div class="reasoning-box" id="imageReasoning"></div>
+        <div class="low-confidence-alert" id="lowConfidenceAlert" style="display:none">
+          ⚠️ <strong>Low Confidence Detection</strong> — Please review the items below and correct any mistakes before logging.
+        </div>
+
+        <div class="foods-grid" id="imageFoodsGrid"></div>
+
+        <div class="totals-card" id="imageTotals"></div>
+        <div class="disclaimer-text" id="imageDisclaimer"></div>
+
+        <div class="action-row">
+          <button class="btn btn-success btn-lg" id="logImageMealBtn">
+            <span class="btn-icon">➕</span> Log This Meal
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══ TAB: INGREDIENTS ═══════════════════════ -->
+    <section class="tab-panel" id="panel-ingredients" role="tabpanel" aria-labelledby="tab-ingredients" hidden>
+      <div class="panel-header">
+        <h1 class="panel-title">🥗 Ingredient Calculator</h1>
+        <p class="panel-subtitle">Type your ingredients in natural language — the AI parses them and fetches real macro data.</p>
+      </div>
+
+      <div class="input-card">
+        <label for="ingredientInput" class="input-label">What did you eat?</label>
+        <textarea
+          id="ingredientInput"
+          class="ingredient-textarea"
+          placeholder="e.g. 2 scrambled eggs, 1 cup whole milk, 2 slices whole wheat bread, 1 tbsp peanut butter"
+          rows="4"
+          aria-label="Ingredient text input"
+        ></textarea>
+        <div class="examples-row">
+          <span class="examples-label">Try:</span>
+          <button class="example-chip" data-example="200g grilled chicken breast, 1 cup cooked brown rice, 1 cup steamed broccoli">Chicken bowl</button>
+          <button class="example-chip" data-example="1 medium banana, 1 cup Greek yogurt, 1 tbsp honey, 1/4 cup granola">Yogurt parfait</button>
+          <button class="example-chip" data-example="2 slices pepperoni pizza, 1 can cola">Pizza & cola</button>
+        </div>
+      </div>
+
+      <div class="action-row">
+        <button class="btn btn-primary btn-lg" id="calculateIngredientsBtn">
+          <span class="btn-icon">⚡</span> Calculate Nutrition
+        </button>
+      </div>
+
+      <!-- Results -->
+      <div class="results-panel" id="ingredientResults" style="display:none">
+        <div class="results-header">
+          <h2 class="results-title">Nutrition Breakdown</h2>
+          <span class="ai-badge">🤖 AI Parsed</span>
+        </div>
+        <div class="parse-notes" id="parseNotes"></div>
+        <div class="ingredients-table-wrap">
+          <table class="ingredients-table" id="ingredientsTable">
+            <thead>
+              <tr>
+                <th>Food</th>
+                <th>Serving</th>
+                <th>Calories</th>
+                <th>Protein</th>
+                <th>Carbs</th>
+                <th>Fat</th>
+              </tr>
+            </thead>
+            <tbody id="ingredientsTableBody"></tbody>
+          </table>
+        </div>
+        <div class="totals-card" id="ingredientTotals"></div>
+        <div class="disclaimer-text" id="ingredientDisclaimer"></div>
+
+        <div class="action-row">
+          <button class="btn btn-success btn-lg" id="logIngredientMealBtn">
+            <span class="btn-icon">➕</span> Log This Meal
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══ TAB: CHATBOT ═══════════════════════════ -->
+    <section class="tab-panel" id="panel-chatbot" role="tabpanel" aria-labelledby="tab-chatbot" hidden>
+      <div class="panel-header">
+        <h1 class="panel-title">💬 AI Diet Assistant</h1>
+        <p class="panel-subtitle">Ask anything about nutrition, diet, and fitness. Powered by Gemini AI — every answer is unique.</p>
+      </div>
+
+      <div class="chat-container">
+        <div class="chat-messages" id="chatMessages">
+          <div class="chat-welcome">
+            <div class="chat-avatar">🧠</div>
+            <div class="chat-bubble assistant-bubble">
+              <p>Hi! I'm <strong>CalorieAI</strong>, your personal nutrition assistant. Ask me anything about:</p>
+              <ul>
+                <li>🍽️ Nutrition & diet advice</li>
+                <li>💪 Weight loss/gain strategies</li>
+                <li>🧪 Macro calculations</li>
+                <li>📅 Meal planning tips</li>
+              </ul>
+              <p>What's on your mind?</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="chat-input-area">
+          <div class="quick-questions">
+            <button class="quick-btn" data-q="Is 1800 calories a day good for weight loss?">1800 kcal for weight loss?</button>
+            <button class="quick-btn" data-q="What are the best high protein foods under 300 calories?">High protein, low calorie?</button>
+            <button class="quick-btn" data-q="How much protein do I need per day to build muscle?">Protein for muscle?</button>
+          </div>
+          <div class="chat-input-row">
+            <textarea
+              id="chatInput"
+              class="chat-input"
+              placeholder="Ask about nutrition, diet, fitness..."
+              rows="1"
+              aria-label="Chat message input"
+            ></textarea>
+            <button class="btn btn-primary chat-send-btn" id="chatSendBtn" aria-label="Send message">
+              ➤
+            </button>
+          </div>
+          <button class="clear-chat-btn" id="clearChatBtn">🗑️ Clear conversation</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══ TAB: PLANNER ═══════════════════════════ -->
+    <section class="tab-panel" id="panel-planner" role="tabpanel" aria-labelledby="tab-planner" hidden>
+      <div class="panel-header">
+        <h1 class="panel-title">📋 Personalized Diet Planner</h1>
+        <p class="panel-subtitle">Enter your details — the AI calculates your BMR, TDEE, and generates a unique meal plan just for you.</p>
+      </div>
+
+      <form class="planner-form" id="plannerForm" novalidate>
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="plannerAge" class="form-label">Age</label>
+            <input type="number" id="plannerAge" class="form-input" placeholder="25" min="10" max="100" required />
+          </div>
+          <div class="form-group">
+            <label for="plannerGender" class="form-label">Gender</label>
+            <select id="plannerGender" class="form-input" required>
+              <option value="">Select...</option>
+              <option value="male">Male</option>
+              <option value="female">Female</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="plannerHeight" class="form-label">Height (cm)</label>
+            <input type="number" id="plannerHeight" class="form-input" placeholder="170" min="100" max="250" required />
+          </div>
+          <div class="form-group">
+            <label for="plannerWeight" class="form-label">Weight (kg)</label>
+            <input type="number" id="plannerWeight" class="form-input" placeholder="70" min="30" max="300" required />
+          </div>
+          <div class="form-group">
+            <label for="plannerActivity" class="form-label">Activity Level</label>
+            <select id="plannerActivity" class="form-input">
+              <option value="sedentary">Sedentary (desk job, no exercise)</option>
+              <option value="light">Light (1–3 days/week exercise)</option>
+              <option value="moderate" selected>Moderate (3–5 days/week)</option>
+              <option value="active">Active (6–7 days/week)</option>
+              <option value="veryActive">Very Active (athlete/physical job)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="plannerGoal" class="form-label">Goal</label>
+            <select id="plannerGoal" class="form-input" required>
+              <option value="">Select your goal...</option>
+              <option value="lose">Lose Weight (−500 kcal/day)</option>
+              <option value="lose_fast">Lose Weight Faster (−750 kcal/day)</option>
+              <option value="maintain">Maintain Weight</option>
+              <option value="gain">Lean Bulk (+300 kcal/day)</option>
+              <option value="gain_fast">Bulk (+500 kcal/day)</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group form-group-full">
+          <label for="plannerDiet" class="form-label">Dietary Preferences / Restrictions</label>
+          <input type="text" id="plannerDiet" class="form-input" placeholder="e.g. vegetarian, no pork, lactose intolerant, gluten-free..." />
+        </div>
+        <div class="action-row">
+          <button type="submit" class="btn btn-primary btn-lg" id="generatePlanBtn">
+            <span class="btn-icon">✨</span> Generate My Meal Plan
+          </button>
+        </div>
+      </form>
+
+      <!-- Results -->
+      <div class="results-panel" id="plannerResults" style="display:none">
+        <div class="results-header">
+          <h2 class="results-title">Your Personalized Plan</h2>
+          <span class="ai-badge">🤖 AI Generated</span>
+        </div>
+        <div class="bmr-stats" id="bmrStats"></div>
+        <div class="meal-plan-grid" id="mealPlanGrid"></div>
+        <div class="plan-advice" id="planAdvice"></div>
+        <div class="disclaimer-text" id="planDisclaimer"></div>
+      </div>
+    </section>
+
+    <!-- ═══ TAB: TRACKER ═══════════════════════════ -->
+    <section class="tab-panel" id="panel-tracker" role="tabpanel" aria-labelledby="tab-tracker" hidden>
+      <div class="panel-header">
+        <h1 class="panel-title">📊 Daily Calorie Tracker</h1>
+        <p class="panel-subtitle">Track your meals and monitor real-time progress toward your daily goal.</p>
+      </div>
+
+      <!-- Progress ring -->
+      <div class="tracker-hero">
+        <div class="calorie-ring-wrap">
+          <svg class="calorie-ring" viewBox="0 0 120 120" width="180" height="180" aria-hidden="true">
+            <circle class="ring-bg" cx="60" cy="60" r="52" />
+            <circle class="ring-progress" cx="60" cy="60" r="52" id="calorieRingProgress" />
+          </svg>
+          <div class="ring-label">
+            <div class="ring-consumed" id="ringConsumed">0</div>
+            <div class="ring-unit">kcal</div>
+            <div class="ring-sub" id="ringRemaining">— consumed</div>
+          </div>
+        </div>
+        <div class="tracker-macros" id="trackerMacros">
+          <div class="macro-pill">
+            <span class="macro-name">Protein</span>
+            <span class="macro-value" id="macroProtein">0g</span>
+          </div>
+          <div class="macro-pill">
+            <span class="macro-name">Carbs</span>
+            <span class="macro-value" id="macroCarbs">0g</span>
+          </div>
+          <div class="macro-pill">
+            <span class="macro-name">Fat</span>
+            <span class="macro-value" id="macroFat">0g</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick-add form -->
+      <div class="quick-add-card">
+        <h3 class="card-title">➕ Quick Add Meal</h3>
+        <div class="quick-add-form" id="quickAddForm">
+          <input type="text" id="quickMealName" class="form-input" placeholder="Meal name (e.g. Lunch, Post-Workout Snack)" />
+          <input type="number" id="quickCalories" class="form-input" placeholder="Calories (kcal)" min="0" />
+          <input type="number" id="quickProtein" class="form-input" placeholder="Protein (g)" min="0" step="0.1" />
+          <input type="number" id="quickCarbs" class="form-input" placeholder="Carbs (g)" min="0" step="0.1" />
+          <input type="number" id="quickFat" class="form-input" placeholder="Fat (g)" min="0" step="0.1" />
+          <button class="btn btn-success" id="quickAddBtn">Add Meal</button>
+        </div>
+      </div>
+
+      <!-- Today's meals -->
+      <div class="meals-list-card">
+        <div class="card-header-row">
+          <h3 class="card-title">Today's Meals</h3>
+          <button class="btn btn-sm btn-ghost" id="refreshTrackerBtn">🔄 Refresh</button>
+        </div>
+        <div id="todayMealsList" class="meals-list">
+          <div class="empty-state">No meals logged today. Start by analyzing food above!</div>
+        </div>
+      </div>
+
+      <!-- History -->
+      <div class="history-card">
+        <h3 class="card-title">📈 7-Day History</h3>
+        <div class="history-bars" id="historyBars"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ── Loading Overlay ────────────────────────── -->
+  <div class="loading-overlay" id="loadingOverlay" style="display:none" role="status" aria-live="polite">
+    <div class="loading-card">
+      <div class="spinner"></div>
+      <p class="loading-text" id="loadingText">Analyzing with AI...</p>
+    </div>
+  </div>
+
+  <!-- ── Toast Notifications ────────────────────── -->
+  <div class="toast-container" id="toastContainer" aria-live="assertive"></div>
+
+  <!-- ── Log Meal Modal ─────────────────────────── -->
+  <div class="modal-overlay" id="logModal" style="display:none" role="dialog" aria-modal="true" aria-labelledby="logModalTitle">
+    <div class="modal">
+      <h2 class="modal-title" id="logModalTitle">Log Meal</h2>
+      <div class="form-group">
+        <label for="logMealNameInput" class="form-label">Meal name</label>
+        <input type="text" id="logMealNameInput" class="form-input" placeholder="e.g. Breakfast, Lunch, Snack..." />
+      </div>
+      <div class="modal-cals" id="modalCals"></div>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" id="logModalCancel">Cancel</button>
+        <button class="btn btn-success" id="logModalConfirm">✅ Confirm Log</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/app.js"></script>
+  <script src="js/imageAnalyzer.js"></script>
+  <script src="js/ingredientCalc.js"></script>
+  <script src="js/chatbot.js"></script>
+  <script src="js/planner.js"></script>
+  <script src="js/tracker.js"></script>
+</body>
+</html>
